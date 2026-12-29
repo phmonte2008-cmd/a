@@ -30,7 +30,17 @@ public class InGameHudMixin {
         Draw.round(c, x, y, 182, 22, 8, Draw.BG);
         int sel = Math.round(x + 1 + seda$slot.to(inv.selectedSlot * 20, 18));
         Draw.round(c, sel, y + 1, 20, 20, 7, 0x70FFFFFF);
-        for (int i = 0; i < 9; i++) seda$item(c, inv.getStack(i), x + 3 + i * 20, y + 3);
+        int outline = Config.INSTANCE.outline;
+        if (outline > 0) Draw.ring(c, x - 1, y - 1, 184, 24, 9, outline == 2 ? Draw.rainbow(0) : Draw.ACCENT);
+        for (int i = 0; i < 9; i++) {
+            ItemStack s = inv.getStack(i);
+            if (Config.INSTANCE.glow && s.hasGlint()) {
+                int rgb = (outline == 2 ? Draw.rainbow(i * 200) : Draw.ACCENT) & 0xFFFFFF;
+                Draw.ring(c, x + 1 + i * 20, y + 1, 20, 20, 7, 0xE0000000 | rgb);
+                Draw.ring(c, x + 2 + i * 20, y + 2, 18, 18, 6, 0x60000000 | rgb);
+            }
+            seda$item(c, s, x + 3 + i * 20, y + 3);
+        }
         ItemStack off = mc.player.getOffHandStack();
         if (!off.isEmpty()) {
             Draw.round(c, x - 28, y, 22, 22, 8, Draw.BG);
