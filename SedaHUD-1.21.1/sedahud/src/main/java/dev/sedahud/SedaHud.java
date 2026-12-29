@@ -12,6 +12,8 @@ public class SedaHud implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        HitEffects.register();
+        Draw.use(null);
         KeyBinding open = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Editar Seda HUD", GLFW.GLFW_KEY_RIGHT_SHIFT, "Seda HUD"));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {

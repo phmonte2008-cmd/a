@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "sedahud",
-  "version": "1.2.0",
+  "version": "2.1.0",
   "name": "Seda HUD",
   "description": "HUD suave com keystrokes, CPS e mais.",
   "environment": "client",

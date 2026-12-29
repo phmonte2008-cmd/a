@@ -6,9 +6,17 @@ import net.minecraft.util.Util;
 public class Draw {
     public static int BG = 0x90101018;
     public static int ACCENT = 0xFF8AB4FF;
+    public static int STYLE = 0;
+
+    /** Aplica as cores de um item; null = visual do menu. */
+    public static void use(Config.Box b) {
+        ACCENT = b == null ? 0xFFB794FF : Config.COLORS[Math.floorMod(b.color, Config.COLORS.length)];
+        STYLE = b == null ? 0 : b.style;
+        BG = b == null ? 0x90101018 : (b.style == 2 ? 0 : b.opacity * 255 / 100) << 24 | 0x101018;
+    }
 
     public static void round(DrawContext c, int x, int y, int w, int h, int r, int color) {
-        r = Config.INSTANCE.style == 1 ? 0 : Math.min(r, Math.min(w, h) / 2);
+        r = STYLE == 1 ? 0 : Math.min(r, Math.min(w, h) / 2);
         for (int i = 0; i < r; i++) {
             double d = r - i - 0.5;
             int in = (int) Math.round(r - Math.sqrt(r * r - d * d));
@@ -19,7 +27,7 @@ public class Draw {
     }
 
     public static void ring(DrawContext c, int x, int y, int w, int h, int r, int color) {
-        r = Config.INSTANCE.style == 1 ? 0 : r;
+        r = STYLE == 1 ? 0 : r;
         c.fill(x + r, y, x + w - r, y + 1, color);
         c.fill(x + r, y + h - 1, x + w - r, y + h, color);
         c.fill(x, y + r, x + 1, y + h - r, color);

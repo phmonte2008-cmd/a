@@ -35,23 +35,59 @@ public class Widgets {
                 Draw.mix(0xFFFFFFFF, 0xFF101018, t), false);
     }
 
-    public static final int[][] SIZE = new int[11][2];
+    public static final int[][] SIZE = new int[13][2];
 
     public static void render(DrawContext c) {
         MinecraftClient mc = MinecraftClient.getInstance();
         Config cfg = Config.INSTANCE;
-        for (int i = 0; i < cfg.boxes.length; i++) {
+        for (int i = 0; i < SIZE.length; i++) {
             Config.Box b = cfg.boxes[i];
             if (!b.on) continue;
+            if (b.x < 0) b.x = c.getScaledWindowWidth() / 2 - 55;
+            Draw.use(b);
             var m = c.getMatrices();
             m.push();
             m.translate(b.x, b.y, 0);
             m.scale(b.scale, b.scale, 1);
             int[] size = draw(c, mc, i, b);
+            if (b.outline > 0 && size[0] > 0)
+                Draw.ring(c, -1, -1, size[0] + 2, size[1] + 2, 7, b.outline == 2 ? Draw.rainbow(i * 150) : Draw.ACCENT);
             m.pop();
             SIZE[i][0] = (int) (size[0] * b.scale);
             SIZE[i][1] = (int) (size[1] * b.scale);
         }
+        Draw.use(null);
+    }
+
+    private static final Draw.Smooth ISLAND = new Draw.Smooth();
+
+    private static int[] island(DrawContext c, MinecraftClient mc) {
+        var list = new ArrayList<>(Pickups.LIST.values());
+        var e = list.isEmpty() ? null : list.get(list.size() - 1);
+        String s = e == null ? LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
+                : "+" + e.count + " " + e.stack.getName().getString();
+        int w = Math.round(ISLAND.to(Math.max(110, mc.textRenderer.getWidth(s) + 50), 12));
+        int x = (110 - w) / 2;
+        Draw.round(c, x, 0, w, 20, 10, Draw.BG);
+        if (e != null) c.drawItem(e.stack, x + 5, 2);
+        c.drawCenteredTextWithShadow(mc.textRenderer, s, 55, 6, 0xFFFFFFFF);
+        for (int i = 0; i < 4; i++) {
+            int h = 3 + (int) (4 + 4 * Math.sin(Util.getMeasuringTimeMs() / 180.0 + i));
+            c.fill(x + w - 20 + i * 3, 10 - h / 2, x + w - 18 + i * 3, 10 + (h + 1) / 2, Draw.ACCENT);
+        }
+        return new int[]{110, 20};
+    }
+
+    private static int[] inventory(DrawContext c, MinecraftClient mc) {
+        Draw.round(c, 0, 0, 166, 58, 8, Draw.BG);
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = mc.player.getInventory().getStack(i + 9);
+            int x = 3 + i % 9 * 18, y = 3 + i / 9 * 18;
+            Draw.round(c, x, y, 16, 16, 4, 0x20FFFFFF);
+            c.drawItem(s, x, y);
+            c.drawItemInSlot(mc.textRenderer, s, x, y);
+        }
+        return new int[]{166, 58};
     }
 
     private static int[] text(DrawContext c, MinecraftClient mc, String... lines) {
@@ -93,7 +129,9 @@ public class Widgets {
             case 7: return text(c, mc, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
             case 8: return armor(c, mc, b);
             case 9: return pickups(c, mc);
-            default: return held(c, mc);
+            case 10: return held(c, mc);
+            case 11: return inventory(c, mc);
+            default: return island(c, mc);
         }
     }
 
@@ -154,8 +192,6 @@ public class Widgets {
         w += 14;
         int h = lines.size() * 11 + 7;
         Draw.round(c, 0, 0, w, h, 7, Draw.BG);
-        if (Config.INSTANCE.outline > 0)
-            Draw.ring(c, 0, 0, w, h, 7, Config.INSTANCE.outline == 2 ? Draw.rainbow(0) : Draw.ACCENT);
         int[] colors = {0xFF7CF29A, 0xFFFFD27A, 0xFFFF7A7A, 0xFF8AD8FF, 0xFFD7A0FF};
         for (int i = 0; i < lines.size(); i++) {
             String s = lines.get(i);
