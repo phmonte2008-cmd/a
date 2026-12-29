@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "sedahud",
+  "version": "1.0.0",
+  "name": "Seda HUD",
+  "description": "HUD suave com keystrokes, CPS e mais.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.sedahud.SedaHud"] },
+  "mixins": ["sedahud.mixins.json"],
+  "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.0", "fabric-api": "*" }
+}

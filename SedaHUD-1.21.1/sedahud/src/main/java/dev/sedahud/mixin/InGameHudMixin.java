@@ -1,0 +1,69 @@
+package dev.sedahud.mixin;
+
+import dev.sedahud.Config;
+import dev.sedahud.Draw;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(InGameHud.class)
+public class InGameHudMixin {
+    @Unique private final Draw.Smooth seda$slot = new Draw.Smooth();
+    @Unique private final Draw.Smooth seda$hp = new Draw.Smooth();
+    @Unique private final Draw.Smooth seda$trail = new Draw.Smooth();
+
+    @Inject(method = "renderHotbar", at = @At("HEAD"), cancellable = true)
+    private void seda$hotbar(DrawContext c, RenderTickCounter tick, CallbackInfo ci) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!Config.INSTANCE.hotbar || mc.player == null) return;
+        ci.cancel();
+        var inv = mc.player.getInventory();
+        int x = c.getScaledWindowWidth() / 2 - 91, y = c.getScaledWindowHeight() - 23;
+        Draw.round(c, x, y, 182, 22, 8, Draw.BG);
+        int sel = Math.round(x + 1 + seda$slot.to(inv.selectedSlot * 20, 18));
+        Draw.round(c, sel, y + 1, 20, 20, 7, 0x70FFFFFF);
+        for (int i = 0; i < 9; i++) seda$item(c, inv.getStack(i), x + 3 + i * 20, y + 3);
+        ItemStack off = mc.player.getOffHandStack();
+        if (!off.isEmpty()) {
+            Draw.round(c, x - 28, y, 22, 22, 8, Draw.BG);
+            seda$item(c, off, x - 25, y + 3);
+        }
+    }
+
+    @Unique
+    private void seda$item(DrawContext c, ItemStack s, int x, int y) {
+        c.drawItem(s, x, y);
+        c.drawItemInSlot(MinecraftClient.getInstance().textRenderer, s, x, y);
+    }
+
+    @Inject(method = "renderHealthBar", at = @At("HEAD"), cancellable = true)
+    private void seda$health(DrawContext c, PlayerEntity player, int x, int y, int lines, int regen,
+                             float maxHealth, int lastHealth, int health, int absorption,
+                             boolean blinking, CallbackInfo ci) {
+        if (!Config.INSTANCE.health) return;
+        ci.cancel();
+        float max = Math.max(1, maxHealth);
+        float now = seda$hp.to(player.getHealth(), 14);
+        float trail = seda$trail.to(player.getHealth(), 3);
+        Draw.round(c, x, y, 81, 9, 4, Draw.BG);
+        seda$bar(c, x, y, trail / max, 0xFFFFD27A);
+        seda$bar(c, x, y, now / max, absorption > 0 ? 0xFFFFC83D : 0xFFFF5C74);
+        String text = String.valueOf((int) Math.ceil(player.getHealth() + absorption));
+        var font = MinecraftClient.getInstance().textRenderer;
+        c.drawText(font, text, x + 40 - font.getWidth(text) / 2, y + 1, 0xFFFFFFFF, true);
+    }
+
+    @Unique
+    private void seda$bar(DrawContext c, int x, int y, float ratio, int color) {
+        int w = Math.round(81 * Math.max(0, Math.min(1, ratio)));
+        if (w > 1) Draw.round(c, x, y, w, 9, 4, color);
+    }
+}
