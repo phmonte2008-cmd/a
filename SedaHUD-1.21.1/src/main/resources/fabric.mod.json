@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "kznsound",
+  "version": "1.0.0",
+  "name": "KznSound",
+  "description": "Música, letras, céus, HUD, pets e cosméticos.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.kzn.sound.KznSound"],
+    "client": ["dev.kzn.sound.client.KznClient"]
+  },
+  "mixins": ["kznsound.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}
