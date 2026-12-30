@@ -1,0 +1,19 @@
+KznSound 1.0.0 (Fabric 1.21.1) - código-fonte
+
+GERAR O .JAR
+A) Pelo GitHub: crie um repositório, envie o CONTEÚDO desta pasta (incluindo a pasta oculta .github),
+   abra a aba Actions, espere o "build" e baixe "kznsound-jar". Use o jar sem "-sources".
+B) No PC: instale o JDK 21 e o Gradle 8.10 e rode "gradle build" nesta pasta. O jar sai em build/libs.
+
+INSTALAR
+Coloque o jar e o Fabric API na pasta mods.
+
+USAR
+Shift direito: menu.  H: editor de HUD.  Teclas de música: configure em Opções > Controles.
+
+LIMITES
+- Música: só no Windows (Spotify desktop; YouTube Music no navegador ou app). Sem controle de volume.
+  O modo YouTube Music pode pegar outro vídeo que esteja tocando no navegador.
+- Multiplayer: o mod precisa estar no servidor E em cada jogador que quiser ver pets/cosméticos.
+  Em servidor sem o mod, só você vê os seus.
+- O céu só muda no Overworld e shaders podem sobrescrevê-lo.

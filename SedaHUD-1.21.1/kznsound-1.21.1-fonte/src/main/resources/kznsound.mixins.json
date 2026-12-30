@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.kzn.sound.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["SkyMixin", "MouseMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
